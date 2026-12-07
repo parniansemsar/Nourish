@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/* Nourish design tokens: a warm, calm palette for a community food shelf. */
+@theme {
+  /* Matches nourishmn.org: Poppins for text, Amatic SC for big headings. */
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Amatic SC", "Poppins", cursive;
+
+  --color-cream: #fbfcff;   /* their light background */
+  --color-paper: #ffffff;
+  --color-line: #e7e9f0;
+  --color-ink: #161616;
+  --color-muted: #5f6475;
+
+  /* Nourish green #009537 */
+  --color-leaf-50: #e9f7ee;
+  --color-leaf-100: #c9ebd5;
+  --color-leaf-500: #009537;
+  --color-leaf-600: #00852f;
+  --color-leaf-700: #006b26;
+  --color-leaf-900: #03401a;
+
+  /* Nourish magenta #ee0979 */
+  --color-berry-50: #fff0f7;
+  --color-berry-100: #ffd3e8;
+  --color-berry-500: #ee0979;
+  --color-berry-600: #d40069;
+  --color-berry-700: #a80054;
+
+  /* Nourish orange #ff6a00 */
+  --color-sun-50: #fff5ec;
+  --color-sun-100: #ffe0c7;
+  --color-sun-500: #ff6a00;
+  --color-sun-700: #b24600;
+
+  /* Nourish navy #243673 */
+  --color-navy-500: #243673;
+  --color-navy-700: #18244f;
+
+  --shadow-card: 0 1px 2px rgb(36 54 115 / 0.05), 0 6px 20px rgb(36 54 115 / 0.06);
+}
+
+/* The pink-to-orange gradient from the Nourish website hero. */
+.bg-nourish-gradient { background-image: linear-gradient(120deg, #ee0979 0%, #ff6a00 100%); }
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid var(--color-berry-500);
+  outline-offset: 2px;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-rise { animation: rise 220ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise { animation: none; }
+}
