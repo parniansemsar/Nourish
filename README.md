@@ -4,6 +4,10 @@ A web app for the Nourish food shelf: neighbor check-in, household enrollment,
 volunteer hours, food rescues (donations) and inventory.
 CISC 450 Database Design, course project.
 
+## 🌐 Live site
+**https://nourish-gules-nine.vercel.app**
+
+
 **Stack:** Next.js 16 (React, TypeScript), Tailwind CSS, PostgreSQL on AWS RDS
 (accessed with the `pg` library), zod for input validation.
 
