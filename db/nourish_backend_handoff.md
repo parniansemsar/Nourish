@@ -58,7 +58,7 @@ Rollbacks preserve records but can advance generated ID sequences. Matching row 
 
 ## Repository handoff
 
-- `nourish_backend_migration.sql`: consolidated record of schema modifications already applied. Review with the team; do not rerun on the shared AWS database.
+- `migrations/002_database_integrity.sql`: migration documenting the additional database integrity improvements. Review with the team; do not rerun on the shared AWS database.
 - `nourish_backend_verification.sql`: read-only checks for metadata, constraints, counts and latest inventory; reconstructed for handoff, not independently executed as a consolidated script.
 - `nourish_backend_handoff.md`: change log, observed tests and limitations.
 
