@@ -42,7 +42,7 @@ export function PhoneKeypad({
   const key = "grid h-16 place-items-center rounded-2xl bg-paper text-2xl font-semibold shadow-card transition active:scale-95 sm:h-18";
 
   return (
-    <div className="mx-auto w-full max-w-sm">
+    <div className="mx-auto w-full max-w-sm" dir="ltr">
       <p
         className="mb-5 rounded-2xl border-2 border-line bg-paper py-4 text-center font-mono text-3xl tracking-widest sm:text-4xl"
         aria-live="polite"

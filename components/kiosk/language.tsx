@@ -3,7 +3,7 @@
 // survives moving between kiosk pages, and resets to English on a page reload.
 import { createContext, useContext, useState } from "react";
 import { Languages } from "lucide-react";
-import { LANGUAGES, MESSAGES, type Lang, type Messages } from "@/lib/i18n/kiosk";
+import { LANGUAGES, MESSAGES, RTL_LANGS, type Lang, type Messages } from "@/lib/i18n/kiosk";
 import { cn } from "@/lib/format";
 
 type Ctx = { lang: Lang; t: Messages; setLang: (l: Lang) => void };
@@ -15,6 +15,16 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 }
 
 export const useKioskLanguage = () => useContext(LanguageContext);
+
+/** Outer kiosk wrapper: sets the language and flips the layout for right-to-left languages (Arabic). */
+export function KioskFrame({ children }: { children: React.ReactNode }) {
+  const { lang } = useKioskLanguage();
+  return (
+    <div lang={lang} dir={RTL_LANGS.includes(lang) ? "rtl" : "ltr"} className="flex min-h-screen flex-col bg-cream">
+      {children}
+    </div>
+  );
+}
 
 export function LanguagePicker() {
   const { lang, setLang } = useKioskLanguage();

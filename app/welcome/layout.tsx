@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Lock } from "lucide-react";
-import { LanguagePicker, LanguageProvider } from "@/components/kiosk/language";
+import { KioskFrame, LanguagePicker, LanguageProvider } from "@/components/kiosk/language";
 
 export const metadata: Metadata = { title: { default: "Welcome", template: "%s Â· Nourish" } };
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: { default: "Welcome", template: "%s Â
 export default function WelcomeLayout({ children }: { children: React.ReactNode }) {
   return (
     <LanguageProvider>
-      <div className="flex min-h-screen flex-col bg-cream">
+      <KioskFrame>
         <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-5 sm:px-10">
           <Link href="/welcome" className="flex items-center gap-3">
             <svg viewBox="0 0 40 40" className="size-11" aria-hidden>
@@ -36,7 +36,7 @@ export default function WelcomeLayout({ children }: { children: React.ReactNode 
           <Link href="/welcome/qr" className="hover:text-berry-600">QR codes</Link>
           <Link href="/login" className="hover:text-berry-600">Staff sign in</Link>
         </footer>
-      </div>
+      </KioskFrame>
     </LanguageProvider>
   );
 }

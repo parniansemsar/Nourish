@@ -50,7 +50,7 @@ export function VolunteerKiosk() {
   return (
     <div lang={lang} className="mx-auto flex w-full max-w-xl flex-1 flex-col">
       <Link href="/welcome" className="mb-4 inline-flex items-center gap-1.5 self-start text-sm font-medium text-muted hover:text-berry-600">
-        <ArrowLeft className="size-4" /> {t.back}
+        <ArrowLeft className="size-4 rtl:rotate-180" /> {t.back}
       </Link>
 
       {stage.step === "phone" && (

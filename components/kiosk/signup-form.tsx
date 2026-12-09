@@ -8,6 +8,7 @@ import { ArrowLeft, CheckCircle2, Minus, Plus, ShieldCheck, Trash2, UserPlus } f
 import { signupAction, type SignupResult } from "@/app/welcome/signup/actions";
 import { kioskCheckInAction } from "@/app/welcome/actions";
 import { incomeLimit, PRIVACY_NOTICE, SIGNUP_TEXT, USDA_STATEMENT } from "@/lib/i18n/signup";
+import { LOCALES } from "@/lib/i18n/kiosk";
 import { cn, isMinnesotaZip } from "@/lib/format";
 import { useKioskLanguage } from "./language";
 
@@ -20,8 +21,9 @@ const field =
 export function SignupForm({ cultures }: { cultures: Culture[] }) {
   const { lang } = useKioskLanguage();
   const t = SIGNUP_TEXT[lang];
+  // Dollar amounts always read left to right, even inside Arabic text (\u2066…\u2069 isolates them).
   const money = (n: number) =>
-    new Intl.NumberFormat(lang === "es" ? "es-US" : "en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+    `\u2066${new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n)}\u2069`;
 
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -126,7 +128,7 @@ export function SignupForm({ cultures }: { cultures: Culture[] }) {
   return (
     <div lang={lang} className="mx-auto w-full max-w-2xl">
       <Link href="/welcome" className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-berry-600">
-        <ArrowLeft className="size-4" /> {t.back}
+        <ArrowLeft className="size-4 rtl:rotate-180" /> {t.back}
       </Link>
       <h1 className="font-hand text-center text-5xl font-bold tracking-wide uppercase sm:text-6xl">{t.title}</h1>
       <p className="mt-1 text-center text-muted">{t.intro}</p>
@@ -163,10 +165,10 @@ export function SignupForm({ cultures }: { cultures: Culture[] }) {
               </Label>
             </div>
             <Label text={t.phone} hint={t.phoneHint}>
-              <input className={field} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="651-555-0123" />
+              <input dir="ltr" className={field} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="651-555-0123" />
             </Label>
             <Label text={`${t.zip} (${t.optional})`} hint={zip.length === 5 ? (isMinnesotaZip(zip) ? "✓ Minnesota" : "") : undefined}>
-              <input className={cn(field, "max-w-40")} value={zip} onChange={(e) => setZip(e.target.value.replace(/\D/g, "").slice(0, 5))} inputMode="numeric" autoComplete="postal-code" placeholder="55105" />
+              <input dir="ltr" className={cn(field, "max-w-40")} value={zip} onChange={(e) => setZip(e.target.value.replace(/\D/g, "").slice(0, 5))} inputMode="numeric" autoComplete="postal-code" placeholder="55105" />
             </Label>
           </div>
         )}
@@ -272,7 +274,7 @@ export function SignupForm({ cultures }: { cultures: Culture[] }) {
               <div>
                 <span className="mb-1.5 block text-sm font-semibold">{t.date}</span>
                 <p className="py-3.5 text-lg" suppressHydrationWarning>
-                  {new Date().toLocaleDateString(lang === "es" ? "es-US" : "en-US", { year: "numeric", month: "short", day: "numeric" })}
+                  {new Date().toLocaleDateString(LOCALES[lang], { year: "numeric", month: "short", day: "numeric" })}
                 </p>
               </div>
             </div>
@@ -341,9 +343,12 @@ function Notice({ title, text, note }: { title: string; text: string; note: stri
         {title}
         <span className="ml-auto text-xs text-muted transition group-open:rotate-180">▾</span>
       </summary>
-      <div className="max-h-72 overflow-y-auto border-t border-line px-4 py-3 text-sm leading-relaxed whitespace-pre-line text-muted" lang="en">
-        {note && <p className="mb-2 font-medium text-ink" lang="es">{note}</p>}
-        {text}
+      <div className="max-h-72 overflow-y-auto border-t border-line px-4 py-3 text-sm leading-relaxed whitespace-pre-line text-muted">
+        {note && <p className="mb-2 font-medium text-ink">{note}</p>}
+        {/* The official notice text is in English, so it is always shown left to right. */}
+        <div lang="en" dir="ltr" className="text-left">
+          {text}
+        </div>
       </div>
     </details>
   );

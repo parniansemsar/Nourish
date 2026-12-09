@@ -47,7 +47,7 @@ export function NeighborKiosk() {
   return (
     <div lang={lang} className="mx-auto flex w-full max-w-xl flex-1 flex-col">
       <Link href="/welcome" className="mb-4 inline-flex items-center gap-1.5 self-start text-sm font-medium text-muted hover:text-berry-600">
-        <ArrowLeft className="size-4" /> {t.back}
+        <ArrowLeft className="size-4 rtl:rotate-180" /> {t.back}
       </Link>
 
       {stage.step === "phone" && (
@@ -79,7 +79,7 @@ export function NeighborKiosk() {
                 <p className="mb-3 flex items-center gap-2 text-sm font-semibold">
                   <Sparkles className="size-4 text-sun-500" /> {t.foodsYouMightLike}
                 </p>
-                <ul className="flex flex-wrap gap-2" lang="en">
+                <ul className="flex flex-wrap gap-2" lang="en" dir="ltr">
                   {stage.result.foods.map((f) => (
                     <li key={f.name} className="inline-flex items-center gap-1 rounded-full bg-leaf-50 px-3 py-1.5 text-sm text-leaf-900">
                       {f.organic && <Leaf className="size-3.5 text-leaf-500" aria-label="Organic" />}

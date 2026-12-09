@@ -1,15 +1,30 @@
 // Kiosk translations. Fixed, hand-written sentences: free, offline, no AI service.
 //
-// IMPORTANT: Spanish, Somali and Hmong text was drafted for this class project
+// IMPORTANT: Spanish, French, Arabic, Somali and Hmong text was drafted for this class project
 // and should be reviewed by native speakers (e.g. Nourish staff or community
 // members) before real neighbors rely on it. Food names come from the
 // database and stay in English.
 
-export type Lang = "en" | "es" | "so" | "hmn";
+export type Lang = "en" | "es" | "fr" | "ar" | "so" | "hmn";
+
+/** Languages written right to left. */
+export const RTL_LANGS: Lang[] = ["ar"];
+
+/** Locale used for dates (Western digits everywhere, so numbers read the same). */
+export const LOCALES: Record<Lang, string> = {
+  en: "en-US",
+  es: "es-US",
+  fr: "fr-FR",
+  ar: "ar-u-nu-latn",
+  so: "en-US",
+  hmn: "en-US",
+};
 
 export const LANGUAGES: { code: Lang; label: string }[] = [
   { code: "en", label: "English" },
   { code: "es", label: "Español" },
+  { code: "fr", label: "Français" },
+  { code: "ar", label: "العربية" },
   // Somali and Hmong are drafted below but hidden until a native speaker reviews them:
   // { code: "so", label: "Soomaali" },
   // { code: "hmn", label: "Hmoob" },
@@ -279,4 +294,111 @@ const hmn: Messages = {
   volError: "Muaj teeb meem tshwm sim. Thov mus nrog ib tug neeg ua haujlwm tham.",
 };
 
-export const MESSAGES: Record<Lang, Messages> = { en, es, so, hmn };
+
+const fr: Messages = {
+  tagline: "Combattre la faim. Nourrir l’espoir.",
+  welcomeTitle: "Bienvenue chez Nourish",
+  welcomeIntro: "Parce que lorsque les gens sont bien nourris, les communautés s’épanouissent. Touchez ci-dessous pour commencer.",
+  foodTitle: "Je viens chercher de la nourriture",
+  foodText: "Enregistrez-vous avec votre numéro de téléphone.",
+  volTitle: "Je suis bénévole",
+  volText: "Enregistrez-vous et notez vos heures.",
+  back: "Retour",
+  checkInTitle: "Enregistrement",
+  checkInPrompt: "Entrez le numéro de téléphone utilisé lors de l’inscription de votre foyer.",
+  continue: "Continuer",
+  oneMoment: "Un instant…",
+  clear: "Effacer",
+  firstTime: "Première visite chez Nourish ?",
+  signUp: "Inscrivez-vous maintenant",
+  newTitle: "Bienvenue ! Nous sommes heureux de vous accueillir.",
+  newText: "Un bénévole à l’accueil vous aidera à vous inscrire. Cela ne prend que quelques minutes.",
+  isThisYou: "Est-ce bien vous ?",
+  noGoBack: "Non, revenir",
+  yesCheckIn: "Oui, m’enregistrer",
+  checkingIn: "Enregistrement…",
+  welcomeName: (n) => `Bienvenue, ${n}`,
+  welcomeBackName: (n) => `Bon retour, ${n}`,
+  checkedIn: "Vous êtes enregistré(e). Veuillez entrer.",
+  foodsYouMightLike: "Des aliments qui pourraient vous plaire aujourd’hui",
+  hiName: (n) => `Bonjour, ${n}`,
+  visitedText:
+    "Vous êtes déjà venu(e) cette semaine. Chaque foyer peut venir une fois par semaine. Si vous avez besoin de quelque chose, adressez-vous à un bénévole.",
+  needsHelpText: "Avant de choisir vos aliments aujourd’hui, veuillez voir un bénévole à l’accueil. Il s’occupera de vous.",
+  notFoundTitle: "Nous n’avons pas trouvé ce numéro",
+  notFoundText:
+    "Vérifiez le numéro ou adressez-vous à un bénévole à l’accueil. Si c’est votre première visite, il vous aidera à vous inscrire.",
+  helpTitle: "Nous allons vous aider",
+  seeVolunteer: "Veuillez voir un bénévole à l’accueil.",
+  errorText: "Une erreur s’est produite. Veuillez voir un bénévole.",
+  sorry: "Désolé",
+  enterAllDigits: "Veuillez entrer les 10 chiffres.",
+  done: "Terminé",
+  volSignInTitle: "Accueil des bénévoles",
+  volPrompt: "Merci d’être là ! Entrez votre numéro de téléphone.",
+  next: "Suivant",
+  howManyHours: "Combien d’heures faites-vous du bénévolat aujourd’hui ?",
+  signIn: "M’enregistrer",
+  saving: "Enregistrement…",
+  volThanks: (n, h) => `Merci, ${n} ! ${h.toLocaleString("fr-FR")} ${h < 2 ? "heure enregistrée" : "heures enregistrées"} pour aujourd’hui.`,
+  signedIn: "Vous êtes enregistré(e) !",
+  almostThere: "Presque terminé",
+  volAlready: "Vos heures d’aujourd’hui sont déjà enregistrées. Adressez-vous à un membre du personnel pour les modifier.",
+  volNotFound: "Nous n’avons pas trouvé ce numéro. Veuillez voir un membre du personnel.",
+  volError: "Une erreur s’est produite. Veuillez voir un membre du personnel.",
+};
+
+const ar: Messages = {
+  tagline: "نحارب الجوع. نغذّي الأمل.",
+  welcomeTitle: "أهلاً بكم في Nourish",
+  welcomeIntro: "لأنه عندما يتغذّى الناس جيداً، تزدهر المجتمعات. اضغط أدناه للبدء.",
+  foodTitle: "جئت للحصول على الطعام",
+  foodText: "سجّل حضورك برقم هاتفك.",
+  volTitle: "أنا متطوّع",
+  volText: "سجّل دخولك وساعات عملك.",
+  back: "رجوع",
+  checkInTitle: "تسجيل الحضور",
+  checkInPrompt: "أدخل رقم الهاتف الذي سجّلت به أسرتك.",
+  continue: "متابعة",
+  oneMoment: "لحظة من فضلك…",
+  clear: "مسح",
+  firstTime: "أول زيارة لك إلى Nourish؟",
+  signUp: "سجّل الآن",
+  newTitle: "أهلاً بك! يسعدنا وجودك هنا.",
+  newText: "سيساعدك متطوّع في مكتب الاستقبال على التسجيل. لا يستغرق ذلك سوى بضع دقائق.",
+  isThisYou: "هل هذا أنت؟",
+  noGoBack: "لا، رجوع",
+  yesCheckIn: "نعم، سجّل حضوري",
+  checkingIn: "جارٍ التسجيل…",
+  welcomeName: (n) => `أهلاً بك، ${n}`,
+  welcomeBackName: (n) => `أهلاً بعودتك، ${n}`,
+  checkedIn: "تم تسجيل حضورك. تفضّل بالدخول.",
+  foodsYouMightLike: "أطعمة قد تعجبك اليوم",
+  hiName: (n) => `مرحباً، ${n}`,
+  visitedText:
+    "لقد زرتنا هذا الأسبوع بالفعل. يمكن لكل أسرة الزيارة مرة واحدة في الأسبوع. إذا احتجت إلى شيء، يُرجى التحدّث إلى أحد المتطوّعين.",
+  needsHelpText: "يُرجى التحدّث إلى أحد المتطوّعين في مكتب الاستقبال قبل اختيار طعامك اليوم. سيهتمون بك.",
+  notFoundTitle: "لم نجد هذا الرقم",
+  notFoundText:
+    "يُرجى التحقّق من الرقم أو التحدّث إلى أحد المتطوّعين في مكتب الاستقبال. إذا كانت هذه زيارتك الأولى، فسيساعدونك على التسجيل.",
+  helpTitle: "دعنا نساعدك",
+  seeVolunteer: "يُرجى التحدّث إلى أحد المتطوّعين في مكتب الاستقبال.",
+  errorText: "حدث خطأ ما. يُرجى التحدّث إلى أحد المتطوّعين.",
+  sorry: "عذراً",
+  enterAllDigits: "يُرجى إدخال الأرقام العشرة كاملة.",
+  done: "تم",
+  volSignInTitle: "تسجيل المتطوّعين",
+  volPrompt: "شكراً لوجودك معنا! أدخل رقم هاتفك.",
+  next: "التالي",
+  howManyHours: "كم ساعة ستتطوّع اليوم؟",
+  signIn: "تسجيل الدخول",
+  saving: "جارٍ الحفظ…",
+  volThanks: (n, h) => `شكراً، ${n}! عدد الساعات المسجّلة لليوم: ${h}.`,
+  signedIn: "تم تسجيل دخولك!",
+  almostThere: "اقتربت من الانتهاء",
+  volAlready: "ساعاتك لهذا اليوم مسجّلة بالفعل. تحدّث إلى أحد الموظفين لتعديلها.",
+  volNotFound: "لم نجد هذا الرقم. يُرجى التحدّث إلى أحد الموظفين.",
+  volError: "حدث خطأ ما. يُرجى التحدّث إلى أحد الموظفين.",
+};
+
+export const MESSAGES: Record<Lang, Messages> = { en, es, fr, ar, so, hmn };

@@ -48,7 +48,7 @@ function BigChoice({ href, icon, title, text, tone }: { href: string; icon: Reac
         <span className="block text-2xl font-bold">{title}</span>
         <span className="mt-1 block text-muted">{text}</span>
       </span>
-      <ArrowRight className="size-7 text-muted transition group-hover:translate-x-1 group-hover:text-berry-500" />
+      <ArrowRight className="size-7 text-muted transition group-hover:translate-x-1 group-hover:text-berry-500 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
     </Link>
   );
 }

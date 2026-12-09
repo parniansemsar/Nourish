@@ -182,8 +182,142 @@ const es: SignupText = {
   finish: "Listo",
 };
 
+
+const fr: SignupText = {
+  title: "Inscription",
+  intro: "Inscrivez-vous chez Nourish en quelques minutes. Il suffit de le faire une fois par an.",
+  steps: ["Vous", "Foyer", "Préférences", "Accord"],
+  noIdNeeded: "Aucune pièce d’identité, preuve d’adresse, preuve de revenus ni numéro de sécurité sociale n’est nécessaire.",
+  firstName: "Prénom",
+  lastName: "Nom",
+  phone: "Numéro de téléphone",
+  phoneHint: "Vous l’utiliserez pour vous enregistrer. Vous préférez ne pas le donner ? Un bénévole peut vous inscrire à l’accueil.",
+  zip: "Code postal",
+  optional: "facultatif",
+  children: "Enfants (0–17)",
+  adults: "Adultes (18–64)",
+  seniors: "Aînés (65+)",
+  total: "Total du foyer",
+  incomeTitle: "Seuil de revenus",
+  incomeLine: (size, limit) =>
+    `Pour ${size} ${size === 1 ? "personne" : "personnes"}, revenu annuel du foyer inférieur ou égal à ${limit}.`,
+  incomeNote: "Vous n’avez pas à nous indiquer vos revenus. Vous le confirmerez à la dernière étape.",
+  proxiesTitle: "Personnes autorisées",
+  proxiesHint: "Personnes que vous autorisez à récupérer la nourriture pour vous.",
+  addProxy: "Ajouter une personne",
+  proxyFirst: "Prénom",
+  proxyLast: "Nom",
+  prefsTitle: "Préférences alimentaires",
+  prefsHint: "Nous aide à vous suggérer des aliments qui pourraient vous plaire.",
+  immuno: "Une personne de mon foyer a un système immunitaire affaibli",
+  declareTitle: "Je déclare sur l’honneur que :",
+  declareIntro: "Veuillez lire et cocher chaque déclaration.",
+  declarations: [
+    "Je suis au Minnesota.",
+    "Le revenu de mon foyer est inférieur ou égal au seuil indiqué.",
+    "Les informations fournies sont exactes au mieux de mes connaissances et de mes capacités.",
+    "On m’a montré et j’ai lu la Déclaration de non-discrimination de l’USDA.",
+    "On m’a montré et j’ai lu l’Avis de confidentialité des données du Minnesota.",
+  ],
+  readUsda: "Lire la Déclaration de non-discrimination de l’USDA",
+  readPrivacy: "Lire l’Avis de confidentialité des données du Minnesota",
+  legalLanguageNote: "Texte officiel en anglais. Demandez de l’aide à l’accueil si besoin.",
+  signature: "Signature",
+  signatureHint: "Écrivez votre nom complet",
+  date: "Date",
+  back: "Retour",
+  next: "Suivant",
+  submit: "M’inscrire",
+  submitting: "Inscription…",
+  errors: {
+    name: "Veuillez entrer votre prénom.",
+    phone: "Veuillez entrer un numéro de téléphone à 10 chiffres.",
+    zip: "Le code postal doit comporter 5 chiffres.",
+    people: "Veuillez compter au moins une personne dans votre foyer.",
+    declare: "Veuillez cocher les cinq déclarations pour continuer.",
+    phone_taken: "Ce numéro de téléphone est déjà inscrit. Utilisez l’enregistrement, ou adressez-vous à un bénévole.",
+    error: "Une erreur s’est produite. Veuillez voir un bénévole.",
+  },
+  doneTitle: (name) => `Vous êtes inscrit(e), ${name}`,
+  doneText: "Votre inscription est valable un an. Vous pouvez vous enregistrer maintenant.",
+  checkInNow: "M’enregistrer maintenant",
+  checkingIn: "Enregistrement…",
+  checkedIn: "Vous êtes enregistré(e). Veuillez entrer.",
+  finish: "Terminé",
+};
+
+/** Arabic "for a household of N": 1 and 2 have their own forms, 3–10 take the plural. */
+function arHousehold(size: number) {
+  if (size === 1) return "لأسرة من فرد واحد";
+  if (size === 2) return "لأسرة من فردين";
+  if (size <= 10) return `لأسرة من ${size} أفراد`;
+  return `لأسرة من ${size} فرداً`;
+}
+
+const ar: SignupText = {
+  title: "التسجيل",
+  intro: "سجّل في Nourish خلال دقائق. تحتاج إلى القيام بذلك مرة واحدة فقط في السنة.",
+  steps: ["معلوماتك", "الأسرة", "التفضيلات", "الموافقة"],
+  noIdNeeded: "لا حاجة إلى بطاقة هوية أو إثبات عنوان أو إثبات دخل أو رقم ضمان اجتماعي.",
+  firstName: "الاسم الأول",
+  lastName: "اسم العائلة",
+  phone: "رقم الهاتف",
+  phoneHint: "ستستخدمه لتسجيل حضورك. تفضّل عدم مشاركته؟ يمكن لأحد المتطوّعين تسجيلك في مكتب الاستقبال.",
+  zip: "الرمز البريدي",
+  optional: "اختياري",
+  children: "أطفال (من 0 إلى 17 سنة)",
+  adults: "بالغون (من 18 إلى 64 سنة)",
+  seniors: "كبار السن (65 سنة فأكثر)",
+  total: "إجمالي أفراد الأسرة",
+  incomeTitle: "حدّ الدخل",
+  incomeLine: (size, limit) => `${arHousehold(size)}، دخل سنوي للأسرة لا يتجاوز ${limit}.`,
+  incomeNote: "لا تحتاج إلى إخبارنا بدخلك. ستؤكّد ذلك في الخطوة الأخيرة.",
+  proxiesTitle: "الأشخاص المفوَّضون",
+  proxiesHint: "أشخاص تسمح لهم باستلام الطعام نيابةً عنك.",
+  addProxy: "إضافة شخص",
+  proxyFirst: "الاسم الأول",
+  proxyLast: "اسم العائلة",
+  prefsTitle: "تفضيلات الطعام",
+  prefsHint: "يساعدنا ذلك على اقتراح أطعمة قد تعجبك.",
+  immuno: "أحد أفراد أسرتي يعاني من ضعف في جهاز المناعة",
+  declareTitle: "أُقرّ بما يلي:",
+  declareIntro: "يُرجى قراءة كل إقرار ووضع علامة عليه.",
+  declarations: [
+    "أنا مقيم في ولاية مينيسوتا.",
+    "دخل أسرتي لا يتجاوز الحدّ المذكور.",
+    "المعلومات التي قدّمتها صحيحة حسب علمي وقدرتي.",
+    "عُرض عليّ بيان عدم التمييز الصادر عن وزارة الزراعة الأمريكية (USDA) وقرأته.",
+    "عُرض عليّ إشعار خصوصية البيانات لولاية مينيسوتا وقرأته.",
+  ],
+  readUsda: "قراءة بيان عدم التمييز (USDA)",
+  readPrivacy: "قراءة إشعار خصوصية البيانات لولاية مينيسوتا",
+  legalLanguageNote: "النص الرسمي باللغة الإنجليزية. اطلب المساعدة من مكتب الاستقبال إذا احتجت.",
+  signature: "التوقيع",
+  signatureHint: "اكتب اسمك الكامل",
+  date: "التاريخ",
+  back: "رجوع",
+  next: "التالي",
+  submit: "تسجيل",
+  submitting: "جارٍ التسجيل…",
+  errors: {
+    name: "يُرجى إدخال اسمك الأول.",
+    phone: "يُرجى إدخال رقم هاتف من 10 أرقام.",
+    zip: "يجب أن يتكوّن الرمز البريدي من 5 أرقام.",
+    people: "يُرجى إدخال فرد واحد على الأقل في أسرتك.",
+    declare: "يُرجى وضع علامة على الإقرارات الخمسة للمتابعة.",
+    phone_taken: "رقم الهاتف هذا مسجّل بالفعل. استخدم تسجيل الحضور، أو تحدّث إلى أحد المتطوّعين.",
+    error: "حدث خطأ ما. يُرجى التحدّث إلى أحد المتطوّعين.",
+  },
+  doneTitle: (name) => `تم تسجيلك، ${name}`,
+  doneText: "تسجيلك صالح لمدة سنة. يمكنك تسجيل حضورك الآن.",
+  checkInNow: "سجّل حضوري الآن",
+  checkingIn: "جارٍ التسجيل…",
+  checkedIn: "تم تسجيل حضورك. تفضّل بالدخول.",
+  finish: "تم",
+};
+
 // Somali and Hmong are hidden on the kiosk for now, so they fall back to English.
-export const SIGNUP_TEXT: Record<Lang, SignupText> = { en, es, so: en, hmn: en };
+export const SIGNUP_TEXT: Record<Lang, SignupText> = { en, es, fr, ar, so: en, hmn: en };
 
 // Official notices, as printed on page 2 of the MN TEFAP form.
 export const USDA_STATEMENT = `In accordance with Federal civil rights law and U.S. Department of Agriculture (USDA) civil rights regulations and policies, the USDA, its Agencies, offices, and employees, and institutions participating in or administering USDA programs are prohibited from discriminating based on race, color, national origin, religion, sex, disability, age, marital status, family/parental status, income derived from a public assistance program, political beliefs, or reprisal or retaliation for prior civil rights activity, in any program or activity conducted or funded by USDA (not all bases apply to all programs). Remedies and complaint filing deadlines vary by program or incident.
