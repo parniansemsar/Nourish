@@ -123,3 +123,17 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 export function Skeleton({ className }: { className?: string }) {
   return <div className={cn("animate-pulse rounded-2xl bg-line/60", className)} />;
 }
+
+/** Collapsed "How this works" section: the explanation is one click away. */
+export function MoreInfo({ label = "How this works", children }: { label?: string; children: ReactNode }) {
+  return (
+    <details className="group rounded-2xl border border-line bg-paper shadow-card">
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-3 text-sm font-semibold text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+        <span className="grid size-5 place-items-center rounded-full border border-current text-[11px]">i</span>
+        {label}
+        <span className="ml-auto text-xs transition group-open:rotate-180">▾</span>
+      </summary>
+      <div className="border-t border-line">{children}</div>
+    </details>
+  );
+}

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { Boxes, Leaf, Network, ShieldAlert, Users } from "lucide-react";
 import { planFairShare, UNIT_LB } from "@/lib/agents/fair-share";
-import { Badge, Card, CardHeader, EmptyState, PageHeader, Skeleton, StatTile } from "@/components/ui";
+import { Badge, Card, CardHeader, EmptyState, MoreInfo, PageHeader, Skeleton, StatTile } from "@/components/ui";
 import { formatPounds } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Fair-share planner" };
@@ -133,8 +133,7 @@ async function Planner({ searchParams }: { searchParams: PageProps<"/planner">["
       )}
 
       {/* How the agent works (for the presentation) */}
-      <Card>
-        <CardHeader title="How this CSP agent works" icon={<Network className="size-4 text-berry-500" aria-hidden />} />
+      <MoreInfo label="How this planner works">
         <div className="grid gap-5 p-5 text-sm md:grid-cols-2">
           <div className="space-y-2">
             <p>
@@ -156,7 +155,7 @@ async function Planner({ searchParams }: { searchParams: PageProps<"/planner">["
             <li><span className="font-semibold text-ink">Soft:</span> organic food offered to immunocompromised households first{organicFirst ? "" : " (off)"}.</li>
           </ul>
         </div>
-      </Card>
+      </MoreInfo>
     </div>
   );
 }

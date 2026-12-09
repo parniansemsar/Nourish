@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   Apple,
   FileText,
+  QrCode,
   Network,
   LogOut,
   MonitorSmartphone,
@@ -15,6 +16,7 @@ import {
   Truck,
   Users,
 } from "lucide-react";
+import { useFormStatus } from "react-dom";
 import { cn } from "@/lib/format";
 import { logoutAction } from "@/app/login/actions";
 
@@ -26,15 +28,20 @@ const NAV = [
   { href: "/rescues", label: "Rescues", icon: Truck, ready: true },
   { href: "/inventory", label: "Inventory", icon: Package, ready: true },
   { href: "/foods", label: "Foods & cultures", icon: Apple, ready: true },
-  { href: "/planner", label: "Fair-share planner", icon: Network, ready: true },
-  { href: "/report", label: "Weekly report", icon: FileText, ready: true },
+];
+
+// Extra tools, listed under a small "More" heading.
+const MORE = [
+  { href: "/planner", label: "Fair-share planner", icon: Network },
+  { href: "/report", label: "Weekly report", icon: FileText },
+  { href: "/qr", label: "QR codes", icon: QrCode },
 ];
 
 export function Sidebar({ protectedMode }: { protectedMode: boolean }) {
   const pathname = usePathname();
 
   return (
-    <aside className="flex w-full shrink-0 flex-col border-b border-line bg-paper text-ink md:sticky md:border-r md:border-b-0 md:top-0 md:h-screen md:w-64">
+    <aside className="flex w-full shrink-0 flex-col print:hidden border-b border-line bg-paper text-ink md:sticky md:border-r md:border-b-0 md:top-0 md:h-screen md:w-64">
       <div className="flex items-center gap-3 px-6 py-6">
         <Logo />
         <div>
@@ -73,6 +80,25 @@ export function Sidebar({ protectedMode }: { protectedMode: boolean }) {
             </span>
           );
         })}
+
+        <p className="hidden px-3 pt-4 pb-1 text-[11px] font-semibold tracking-wider text-muted uppercase md:block">More</p>
+        {MORE.map(({ href, label, icon: Icon }) => {
+          const active = pathname.startsWith(href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex shrink-0 items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors",
+                active ? "bg-berry-50 text-berry-600" : "text-muted hover:bg-cream hover:text-navy-500",
+              )}
+            >
+              <Icon className="size-4" aria-hidden />
+              <span>{label}</span>
+            </Link>
+          );
+        })}
       </nav>
 
       <div className="flex gap-1 px-3 pb-3 md:mt-4 md:flex-col">
@@ -86,10 +112,7 @@ export function Sidebar({ protectedMode }: { protectedMode: boolean }) {
         </a>
         {protectedMode && (
           <form action={logoutAction}>
-            <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-cream">
-              <LogOut className="size-4.5" aria-hidden />
-              Sign out
-            </button>
+            <SignOutButton />
           </form>
         )}
       </div>
@@ -112,5 +135,20 @@ function Logo() {
       <path d="M20 19c0-6 4-10 10-10 0 6-4 10-10 10Z" fill="#ff6a00" />
       <path d="M20 19c0-4-3-7-7-7 0 4 3 7 7 7Z" fill="#ee0979" />
     </svg>
+  );
+}
+
+
+/** Disabled while signing out, so a second click can't send the request twice. */
+function SignOutButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      disabled={pending}
+      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-cream disabled:opacity-50"
+    >
+      <LogOut className="size-4.5" aria-hidden />
+      {pending ? "Signing out…" : "Sign out"}
+    </button>
   );
 }

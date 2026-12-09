@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { AlertTriangle, ChevronLeft, ChevronRight, Info, Sparkles, Workflow } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight, Info, Sparkles } from "lucide-react";
 import { buildWeeklyReport } from "@/lib/agents/weekly-summary";
-import { Card, CardHeader, PageHeader, Skeleton, StatTile } from "@/components/ui";
+import { Card, MoreInfo, PageHeader, Skeleton, StatTile } from "@/components/ui";
 import { CopyButton } from "@/components/copy-button";
 import { cn } from "@/lib/format";
 
@@ -88,8 +88,7 @@ async function Report({ searchParams }: { searchParams: PageProps<"/report">["se
       </div>
 
       {/* How the agent works (for the presentation) */}
-      <Card>
-        <CardHeader title="How this agent works" icon={<Workflow className="size-4 text-berry-500" aria-hidden />} />
+      <MoreInfo label="How this report is written">
         <div className="grid gap-5 p-5 text-sm md:grid-cols-3">
           <div>
             <p className="font-semibold">1. Perceive</p>
@@ -107,7 +106,7 @@ async function Report({ searchParams }: { searchParams: PageProps<"/report">["se
         <div className="border-t border-line px-5 py-3 text-xs text-muted">
           <span className="font-semibold text-ink">Rules that fired this week:</span> {report.rulesFired.join(" · ")}
         </div>
-      </Card>
+      </MoreInfo>
     </div>
   );
 }
