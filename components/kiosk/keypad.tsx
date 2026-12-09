@@ -15,12 +15,16 @@ export function PhoneKeypad({
   onChange,
   onSubmit,
   submitLabel,
+  busyLabel = "One moment…",
+  clearLabel = "Clear",
   busy,
 }: {
   value: string;
   onChange: (v: string) => void;
   onSubmit: () => void;
   submitLabel: string;
+  busyLabel?: string;
+  clearLabel?: string;
   busy?: boolean;
 }) {
   const complete = value.length === 10;
@@ -57,7 +61,7 @@ export function PhoneKeypad({
           </button>
         ))}
         <button type="button" className={cn(key, "text-base text-muted")} onClick={() => onChange("")}>
-          Clear
+          {clearLabel}
         </button>
         <button type="button" className={key} onClick={() => value.length < 10 && onChange(value + "0")}>
           0
@@ -72,7 +76,7 @@ export function PhoneKeypad({
         onClick={onSubmit}
         className="mt-5 w-full rounded-full bg-berry-500 py-4 text-lg font-semibold tracking-wide text-white uppercase shadow-lg transition hover:bg-berry-600 disabled:cursor-not-allowed disabled:bg-line disabled:text-muted disabled:shadow-none"
       >
-        {busy ? "One moment…" : submitLabel}
+        {busy ? busyLabel : submitLabel}
       </button>
     </div>
   );

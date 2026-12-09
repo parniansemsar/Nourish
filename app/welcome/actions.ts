@@ -1,5 +1,7 @@
 "use server";
-// Public Server Actions for the welcome kiosk. Anyone can call these, so
+// Public Server Actions for the welcome kiosk. They return short codes rather
+// than sentences, so the kiosk can show each message in the visitor's language.
+// Anyone can call these, so
 // they reveal as little as possible: only a first name and last initial,
 // never household details, other phone numbers or visit history.
 import { revalidatePath } from "next/cache";
@@ -16,11 +18,13 @@ export type KioskLookup =
   | { kind: "visited"; name: string }
   | { kind: "needs_help"; name: string }
   | { kind: "not_found" }
-  | { kind: "error"; message: string };
+  | { kind: "error"; code: "digits" | "error" };
 
 export type KioskCheckIn =
   | { ok: true; name: string; firstVisit: boolean; foods: { name: string; organic: boolean }[] }
-  | { ok: false; message: string };
+  | { ok: false; code: "digits" | "not_found" | "see_volunteer" | "error" };
+
+export type KioskVolunteer = { ok: true; name: string } | { ok: false; code: "input" | "already" | "not_found" | "error" };
 
 /** "Emily Johnson" -> "Emily J." */
 const shortName = (fname: string, lname: string | null) => (lname ? `${fname} ${lname[0]}.` : fname);
@@ -35,7 +39,7 @@ async function findHousehold(phone: string) {
 }
 
 export async function kioskLookupAction(phone: string): Promise<KioskLookup> {
-  if (!phoneSchema.safeParse(phone).success) return { kind: "error", message: "Please enter all 10 digits." };
+  if (!phoneSchema.safeParse(phone).success) return { kind: "error", code: "digits" };
   try {
     const id = await findHousehold(phone);
     if (!id) return { kind: "not_found" };
@@ -52,18 +56,18 @@ export async function kioskLookupAction(phone: string): Promise<KioskLookup> {
     }
   } catch (error) {
     console.error(error);
-    return { kind: "error", message: "Something went wrong. Please see a volunteer." };
+    return { kind: "error", code: "error" };
   }
 }
 
 export async function kioskCheckInAction(phone: string): Promise<KioskCheckIn> {
-  if (!phoneSchema.safeParse(phone).success) return { ok: false, message: "Please enter all 10 digits." };
+  if (!phoneSchema.safeParse(phone).success) return { ok: false, code: "digits" };
   try {
     const id = await findHousehold(phone);
-    if (!id) return { ok: false, message: "We couldn’t find that number. Please see a volunteer." };
+    if (!id) return { ok: false, code: "not_found" };
     // recordCheckIn re-checks enrollment and the once-a-week rule itself.
     const result = await recordCheckIn(id);
-    if (!result.ok) return { ok: false, message: "Please see a volunteer at the front desk." };
+    if (!result.ok) return { ok: false, code: "see_volunteer" };
 
     const d = await getCheckInDetails(id);
     const foods = new Map<string, boolean>();
@@ -80,16 +84,16 @@ export async function kioskCheckInAction(phone: string): Promise<KioskCheckIn> {
     };
   } catch (error) {
     console.error(error);
-    return { ok: false, message: "Something went wrong. Please see a volunteer." };
+    return { ok: false, code: "error" };
   }
 }
 
 export async function kioskVolunteerAction(
   phone: string,
   hours: number,
-): Promise<{ ok: true; name: string } | { ok: false; message: string }> {
+): Promise<KioskVolunteer> {
   const parsed = z.object({ phone: phoneSchema, hours: z.number().positive().max(12) }).safeParse({ phone, hours });
-  if (!parsed.success) return { ok: false, message: "Please enter your phone number and hours." };
+  if (!parsed.success) return { ok: false, code: "input" };
   try {
     const [{ today }] = await query<{ today: string }>(`SELECT ${TODAY_SQL}::text AS today`);
     const name = await logVolunteerHours(phone, today, hours);
@@ -99,14 +103,9 @@ export async function kioskVolunteerAction(
   } catch (error) {
     if (error instanceof UserError) {
       // Don't confirm whether a phone number belongs to a volunteer.
-      return {
-        ok: false,
-        message: error.message.includes("already")
-          ? "Your hours for today are already logged. See a staff member to change them."
-          : "We couldn’t find that number. Please see a staff member.",
-      };
+      return { ok: false, code: error.message.includes("already") ? "already" : "not_found" };
     }
     console.error(error);
-    return { ok: false, message: "Something went wrong. Please see a staff member." };
+    return { ok: false, code: "error" };
   }
 }

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Apple,
+  FileText,
+  Network,
   LogOut,
   MonitorSmartphone,
   ClipboardCheck,
@@ -24,6 +26,8 @@ const NAV = [
   { href: "/rescues", label: "Rescues", icon: Truck, ready: true },
   { href: "/inventory", label: "Inventory", icon: Package, ready: true },
   { href: "/foods", label: "Foods & cultures", icon: Apple, ready: true },
+  { href: "/planner", label: "Fair-share planner", icon: Network, ready: true },
+  { href: "/report", label: "Weekly report", icon: FileText, ready: true },
 ];
 
 export function Sidebar({ protectedMode }: { protectedMode: boolean }) {

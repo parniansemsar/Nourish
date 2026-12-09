@@ -1,11 +1,13 @@
 "use client";
 // Self check-in for neighbors: phone number -> confirm -> welcome screen.
-// Resets automatically so the next person starts fresh.
+// Resets automatically (back to English) so the next person starts fresh.
 import { useCallback, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Clock, HeartHandshake, Leaf, Sparkles, UserPlus } from "lucide-react";
 import { kioskCheckInAction, kioskLookupAction, type KioskCheckIn, type KioskLookup } from "@/app/welcome/actions";
+import type { Messages } from "@/lib/i18n/kiosk";
 import { PhoneKeypad } from "./keypad";
+import { useKioskLanguage } from "./language";
 
 type Stage =
   | { step: "phone" }
@@ -15,10 +17,12 @@ type Stage =
 
 const RESET_AFTER_MS = 15000;
 
-/** "Emily J." + "!" would read "J.!", so skip the "!" after an initial. */
-const exclaim = (text: string) => (text.endsWith(".") ? text : `${text}!`);
+/** Server error codes -> translated sentences. */
+const checkInError = (t: Messages, code: string) =>
+  code === "not_found" ? t.notFoundText : code === "see_volunteer" ? t.seeVolunteer : code === "digits" ? t.enterAllDigits : t.errorText;
 
 export function NeighborKiosk() {
+  const { t, lang, setLang } = useKioskLanguage();
   const [phone, setPhone] = useState("");
   const [stage, setStage] = useState<Stage>({ step: "phone" });
   const [busy, startTransition] = useTransition();
@@ -28,62 +32,60 @@ export function NeighborKiosk() {
     setStage({ step: "phone" });
   }, []);
 
-  // Clear personal info from the screen after a while.
+  // Clear personal info from the screen after a while, and go back to English.
   useEffect(() => {
     if (stage.step === "phone") return;
-    const t = setTimeout(reset, RESET_AFTER_MS);
-    return () => clearTimeout(t);
-  }, [stage, reset]);
+    const timer = setTimeout(() => {
+      reset();
+      setLang("en");
+    }, RESET_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [stage, reset, setLang]);
 
   const lookup = () => startTransition(async () => setStage({ step: "lookup", result: await kioskLookupAction(phone) }));
   const confirm = () => startTransition(async () => setStage({ step: "done", result: await kioskCheckInAction(phone) }));
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
+    <div lang={lang} className="mx-auto flex w-full max-w-xl flex-1 flex-col">
       <Link href="/welcome" className="mb-4 inline-flex items-center gap-1.5 self-start text-sm font-medium text-muted hover:text-berry-600">
-        <ArrowLeft className="size-4" /> Back
+        <ArrowLeft className="size-4" /> {t.back}
       </Link>
 
       {stage.step === "phone" && (
         <div className="animate-rise">
-          <h1 className="font-hand text-center text-5xl font-bold tracking-wide text-ink uppercase sm:text-6xl">Check in</h1>
-          <p className="mt-1 mb-6 text-center text-muted">Enter the phone number your household signed up with.</p>
-          <PhoneKeypad value={phone} onChange={setPhone} onSubmit={lookup} submitLabel="Continue" busy={busy} />
+          <h1 className="font-hand text-center text-5xl font-bold tracking-wide text-ink uppercase sm:text-6xl">{t.checkInTitle}</h1>
+          <p className="mt-1 mb-6 text-center text-muted">{t.checkInPrompt}</p>
+          <PhoneKeypad value={phone} onChange={setPhone} onSubmit={lookup} submitLabel={t.continue} busyLabel={t.oneMoment} clearLabel={t.clear} busy={busy} />
           <button
             type="button"
             onClick={() => setStage({ step: "new" })}
             className="mx-auto mt-5 flex items-center gap-2 text-sm font-semibold text-leaf-700 hover:text-leaf-900"
           >
-            <UserPlus className="size-4" /> First time at Nourish?
+            <UserPlus className="size-4" /> {t.firstTime}
           </button>
         </div>
       )}
 
       {stage.step === "new" && (
-        <Message
-          icon={<HeartHandshake className="size-10 text-leaf-600" />}
-          title="Welcome! We’re glad you’re here."
-          text="A volunteer at the front desk will help you sign up. It only takes a few minutes."
-          onDone={reset}
-        />
+        <Message icon={<HeartHandshake className="size-10 text-leaf-600" />} title={t.newTitle} text={t.newText} doneLabel={t.done} onDone={reset} />
       )}
 
-      {stage.step === "lookup" && <LookupResult result={stage.result} onConfirm={confirm} onDone={reset} busy={busy} />}
+      {stage.step === "lookup" && <LookupResult t={t} result={stage.result} onConfirm={confirm} onDone={reset} busy={busy} />}
 
       {stage.step === "done" &&
         (stage.result.ok ? (
           <div className="animate-rise mt-4 rounded-[2rem] border border-line bg-paper p-8 text-center shadow-card">
             <CheckCircle2 className="mx-auto size-16 text-leaf-500" />
             <h2 className="font-hand mt-3 text-5xl font-bold tracking-wide uppercase">
-              {exclaim(stage.result.firstVisit ? `Welcome, ${stage.result.name}` : `Welcome back, ${stage.result.name}`)}
+              {stage.result.firstVisit ? t.welcomeName(stage.result.name) : t.welcomeBackName(stage.result.name)}
             </h2>
-            <p className="mt-1 text-muted">You’re checked in. Please head inside.</p>
+            <p className="mt-1 text-muted">{t.checkedIn}</p>
             {stage.result.foods.length > 0 && (
               <div className="mt-6 rounded-2xl bg-cream p-5 text-left">
                 <p className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                  <Sparkles className="size-4 text-sun-500" /> Foods you might like today
+                  <Sparkles className="size-4 text-sun-500" /> {t.foodsYouMightLike}
                 </p>
-                <ul className="flex flex-wrap gap-2">
+                <ul className="flex flex-wrap gap-2" lang="en">
                   {stage.result.foods.map((f) => (
                     <li key={f.name} className="inline-flex items-center gap-1 rounded-full bg-leaf-50 px-3 py-1.5 text-sm text-leaf-900">
                       {f.organic && <Leaf className="size-3.5 text-leaf-500" aria-label="Organic" />}
@@ -93,13 +95,14 @@ export function NeighborKiosk() {
                 </ul>
               </div>
             )}
-            <DoneButton onDone={reset} />
+            <DoneButton label={t.done} onDone={reset} />
           </div>
         ) : (
           <Message
             icon={<HeartHandshake className="size-10 text-berry-500" />}
-            title="Let’s get you some help"
-            text={stage.result.message}
+            title={t.helpTitle}
+            text={checkInError(t, stage.result.code)}
+            doneLabel={t.done}
             onDone={reset}
           />
         ))}
@@ -108,11 +111,13 @@ export function NeighborKiosk() {
 }
 
 function LookupResult({
+  t,
   result,
   onConfirm,
   onDone,
   busy,
 }: {
+  t: Messages;
   result: KioskLookup;
   onConfirm: () => void;
   onDone: () => void;
@@ -122,15 +127,11 @@ function LookupResult({
     case "eligible":
       return (
         <div className="animate-rise mt-4 rounded-[2rem] border border-line bg-paper p-8 text-center shadow-card">
-          <p className="text-muted">Is this you?</p>
+          <p className="text-muted">{t.isThisYou}</p>
           <h2 className="font-hand mt-1 text-6xl font-bold tracking-wide uppercase">{result.name}</h2>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={onDone}
-              className="rounded-full border-2 border-line py-4 text-lg font-semibold text-muted hover:bg-cream"
-            >
-              No, go back
+            <button type="button" onClick={onDone} className="rounded-full border-2 border-line py-4 text-lg font-semibold text-muted hover:bg-cream">
+              {t.noGoBack}
             </button>
             <button
               type="button"
@@ -138,62 +139,49 @@ function LookupResult({
               disabled={busy}
               className="rounded-full bg-berry-500 py-4 text-lg font-semibold tracking-wide text-white uppercase shadow-lg hover:bg-berry-600 disabled:opacity-60"
             >
-              {busy ? "Checking in…" : "Yes, check in"}
+              {busy ? t.checkingIn : t.yesCheckIn}
             </button>
           </div>
         </div>
       );
     case "visited":
-      return (
-        <Message
-          icon={<Clock className="size-10 text-sun-500" />}
-          title={exclaim(`Hi, ${result.name}`)}
-          text="You’ve already visited this week. Households can visit once a week. If you need something, please see a volunteer."
-          onDone={onDone}
-        />
-      );
+      return <Message icon={<Clock className="size-10 text-sun-500" />} title={t.hiName(result.name)} text={t.visitedText} doneLabel={t.done} onDone={onDone} />;
     case "needs_help":
-      return (
-        <Message
-          icon={<HeartHandshake className="size-10 text-berry-500" />}
-          title={exclaim(`Hi, ${result.name}`)}
-          text="Please see a volunteer at the front desk before shopping today. They’ll take care of you."
-          onDone={onDone}
-        />
-      );
+      return <Message icon={<HeartHandshake className="size-10 text-berry-500" />} title={t.hiName(result.name)} text={t.needsHelpText} doneLabel={t.done} onDone={onDone} />;
     case "not_found":
+      return <Message icon={<HeartHandshake className="size-10 text-berry-500" />} title={t.notFoundTitle} text={t.notFoundText} doneLabel={t.done} onDone={onDone} />;
+    default:
       return (
         <Message
           icon={<HeartHandshake className="size-10 text-berry-500" />}
-          title="We couldn’t find that number"
-          text="Please check the number or see a volunteer at the front desk. If this is your first visit, they’ll help you sign up."
+          title={t.sorry}
+          text={result.code === "digits" ? t.enterAllDigits : t.errorText}
+          doneLabel={t.done}
           onDone={onDone}
         />
       );
-    default:
-      return <Message icon={<HeartHandshake className="size-10 text-berry-500" />} title="Sorry" text={result.message} onDone={onDone} />;
   }
 }
 
-function Message({ icon, title, text, onDone }: { icon: React.ReactNode; title: string; text: string; onDone: () => void }) {
+function Message({ icon, title, text, doneLabel, onDone }: { icon: React.ReactNode; title: string; text: string; doneLabel: string; onDone: () => void }) {
   return (
     <div className="animate-rise mt-4 rounded-[2rem] border border-line bg-paper p-8 text-center shadow-card">
       <span className="mx-auto grid size-20 place-items-center rounded-3xl bg-cream">{icon}</span>
       <h2 className="mt-4 text-2xl font-bold">{title}</h2>
       <p className="mx-auto mt-2 max-w-md text-lg text-muted">{text}</p>
-      <DoneButton onDone={onDone} />
+      <DoneButton label={doneLabel} onDone={onDone} />
     </div>
   );
 }
 
-function DoneButton({ onDone }: { onDone: () => void }) {
+function DoneButton({ label, onDone }: { label: string; onDone: () => void }) {
   return (
     <button
       type="button"
       onClick={onDone}
       className="mt-7 rounded-full bg-ink px-10 py-3.5 text-sm font-semibold tracking-wide text-white uppercase hover:bg-navy-700"
     >
-      Done
+      {label}
     </button>
   );
 }
