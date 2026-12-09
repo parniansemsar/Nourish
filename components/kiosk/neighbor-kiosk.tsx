@@ -11,7 +11,6 @@ import { useKioskLanguage } from "./language";
 
 type Stage =
   | { step: "phone" }
-  | { step: "new" }
   | { step: "lookup"; result: KioskLookup }
   | { step: "done"; result: KioskCheckIn };
 
@@ -56,18 +55,13 @@ export function NeighborKiosk() {
           <h1 className="font-hand text-center text-5xl font-bold tracking-wide text-ink uppercase sm:text-6xl">{t.checkInTitle}</h1>
           <p className="mt-1 mb-6 text-center text-muted">{t.checkInPrompt}</p>
           <PhoneKeypad value={phone} onChange={setPhone} onSubmit={lookup} submitLabel={t.continue} busyLabel={t.oneMoment} clearLabel={t.clear} busy={busy} />
-          <button
-            type="button"
-            onClick={() => setStage({ step: "new" })}
-            className="mx-auto mt-5 flex items-center gap-2 text-sm font-semibold text-leaf-700 hover:text-leaf-900"
+          <Link
+            href="/welcome/signup"
+            className="mx-auto mt-5 flex w-fit items-center gap-2 text-sm font-semibold text-leaf-700 hover:text-leaf-900"
           >
-            <UserPlus className="size-4" /> {t.firstTime}
-          </button>
+            <UserPlus className="size-4" /> {t.firstTime} {t.signUp}
+          </Link>
         </div>
-      )}
-
-      {stage.step === "new" && (
-        <Message icon={<HeartHandshake className="size-10 text-leaf-600" />} title={t.newTitle} text={t.newText} doneLabel={t.done} onDone={reset} />
       )}
 
       {stage.step === "lookup" && <LookupResult t={t} result={stage.result} onConfirm={confirm} onDone={reset} busy={busy} />}
@@ -149,7 +143,13 @@ function LookupResult({
     case "needs_help":
       return <Message icon={<HeartHandshake className="size-10 text-berry-500" />} title={t.hiName(result.name)} text={t.needsHelpText} doneLabel={t.done} onDone={onDone} />;
     case "not_found":
-      return <Message icon={<HeartHandshake className="size-10 text-berry-500" />} title={t.notFoundTitle} text={t.notFoundText} doneLabel={t.done} onDone={onDone} />;
+      return (
+        <Message icon={<HeartHandshake className="size-10 text-berry-500" />} title={t.notFoundTitle} text={t.notFoundText} doneLabel={t.done} onDone={onDone}>
+          <Link href="/welcome/signup" className="mt-6 inline-flex items-center gap-2 rounded-full bg-berry-500 px-8 py-3.5 font-semibold tracking-wide text-white uppercase hover:bg-berry-600">
+            <UserPlus className="size-4" /> {t.signUp}
+          </Link>
+        </Message>
+      );
     default:
       return (
         <Message
@@ -163,13 +163,30 @@ function LookupResult({
   }
 }
 
-function Message({ icon, title, text, doneLabel, onDone }: { icon: React.ReactNode; title: string; text: string; doneLabel: string; onDone: () => void }) {
+function Message({
+  icon,
+  title,
+  text,
+  doneLabel,
+  onDone,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  text: string;
+  doneLabel: string;
+  onDone: () => void;
+  children?: React.ReactNode;
+}) {
   return (
     <div className="animate-rise mt-4 rounded-[2rem] border border-line bg-paper p-8 text-center shadow-card">
       <span className="mx-auto grid size-20 place-items-center rounded-3xl bg-cream">{icon}</span>
       <h2 className="mt-4 text-2xl font-bold">{title}</h2>
       <p className="mx-auto mt-2 max-w-md text-lg text-muted">{text}</p>
-      <DoneButton label={doneLabel} onDone={onDone} />
+      {children}
+      <div>
+        <DoneButton label={doneLabel} onDone={onDone} />
+      </div>
     </div>
   );
 }

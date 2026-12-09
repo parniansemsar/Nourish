@@ -138,7 +138,6 @@ function Logo() {
   );
 }
 
-
 /** Disabled while signing out, so a second click can't send the request twice. */
 function SignOutButton() {
   const { pending } = useFormStatus();

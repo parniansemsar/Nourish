@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, HandHeart, ShoppingBasket } from "lucide-react";
+import { ArrowRight, HandHeart, ShoppingBasket, UserPlus } from "lucide-react";
 import { useKioskLanguage } from "@/components/kiosk/language";
 
 export default function WelcomePage() {
@@ -22,6 +22,9 @@ export default function WelcomePage() {
         <BigChoice href="/welcome/neighbor" icon={<ShoppingBasket className="size-9" />} title={t.foodTitle} text={t.foodText} tone="pink" />
         <BigChoice href="/welcome/volunteer" icon={<HandHeart className="size-9" />} title={t.volTitle} text={t.volText} tone="green" />
       </div>
+      <Link href="/welcome/signup" className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-paper px-6 py-3 font-semibold text-leaf-700 shadow-card hover:border-leaf-500">
+        <UserPlus className="size-5" /> {t.firstTime} {t.signUp}
+      </Link>
     </div>
   );
 }

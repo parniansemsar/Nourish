@@ -30,6 +30,7 @@ export type Messages = {
   oneMoment: string;
   clear: string;
   firstTime: string;
+  signUp: string;
   newTitle: string;
   newText: string;
   isThisYou: string;
@@ -80,6 +81,7 @@ const en: Messages = {
   oneMoment: "One moment…",
   clear: "Clear",
   firstTime: "First time at Nourish?",
+  signUp: "Sign up now",
   newTitle: "Welcome! We’re glad you’re here.",
   newText: "A volunteer at the front desk will help you sign up. It only takes a few minutes.",
   isThisYou: "Is this you?",
@@ -132,6 +134,7 @@ const es: Messages = {
   oneMoment: "Un momento…",
   clear: "Borrar",
   firstTime: "¿Es su primera vez en Nourish?",
+  signUp: "Inscribirme ahora",
   newTitle: "¡Bienvenido/a! Nos alegra que esté aquí.",
   newText: "Un voluntario en la recepción le ayudará a inscribirse. Solo toma unos minutos.",
   isThisYou: "¿Es usted?",
@@ -184,6 +187,7 @@ const so: Messages = {
   oneMoment: "Daqiiqad…",
   clear: "Tirtir",
   firstTime: "Ma markii ugu horreysay ayaad timid Nourish?",
+  signUp: "Sign up now",
   newTitle: "Ku soo dhawoow! Waan ku faraxsannahay inaad timid.",
   newText: "Tabarruce joogo miiska hore ayaa kaa caawin doona is-diiwaangelinta. Waxay qaadanaysaa dhowr daqiiqo oo keliya.",
   isThisYou: "Ma adigaa?",
@@ -236,6 +240,7 @@ const hmn: Messages = {
   oneMoment: "Tos ib pliag…",
   clear: "Lwv tawm",
   firstTime: "Koj tuaj Nourish thawj zaug puas?",
+  signUp: "Sign up now",
   newTitle: "Zoo siab txais tos! Peb zoo siab uas koj tuaj.",
   newText: "Ib tug neeg pab dawb ntawm lub rooj pem hauv ntej yuav pab koj sau npe. Tsuas siv ob peb feeb xwb.",
   isThisYou: "Puas yog koj?",
