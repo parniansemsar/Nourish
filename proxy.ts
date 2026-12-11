@@ -5,6 +5,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isStaffCookieValid, STAFF_COOKIE } from "@/lib/auth";
 
 export async function proxy(request: NextRequest) {
+  // The home page is public: it forwards visitors to the welcome kiosk.
+  if (request.nextUrl.pathname === "/") return NextResponse.next();
   if (await isStaffCookieValid(request.cookies.get(STAFF_COOKIE)?.value)) {
     return NextResponse.next();
   }

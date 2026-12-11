@@ -240,3 +240,67 @@ export async function removeProxy(householdId: number, fname: string, lname: str
     lname,
   ]);
 }
+
+/** Why a kiosk renewal was refused (shown to the visitor as a translated message). */
+export class RenewError extends Error {
+  constructor(public code: "not_found" | "name_mismatch" | "already_current") {
+    super(code);
+  }
+}
+
+/**
+ * A visitor renews an expired enrollment at the kiosk. Adds a NEW row to
+ * "Enrollment" (new enroll_id, same household_id, dated today); earlier rows
+ * stay as history. The first name must match the one on file for the phone
+ * number, so someone who only knows a phone number can't change a household.
+ */
+export async function renewFromKiosk(input: {
+  phone: string;
+  fname: string;
+  enrollment: EnrollmentInput;
+  proxies: { fname: string; lname: string }[];
+  cultureIds: number[];
+  immunocomp: boolean;
+}): Promise<{ fname: string; lname: string | null }> {
+  return withTransaction(async (client) => {
+    const digits = input.phone.replace(/\D/g, "");
+    const { rows } = await client.query<{ household_id: number; fname: string; lname: string | null }>(
+      `SELECT household_id, fname, lname FROM public."Neighbor"
+       WHERE regexp_replace(phone_no, '\\D', '', 'g') = $1
+       FOR UPDATE`,
+      [digits],
+    );
+    const household = rows[0];
+    if (!household) throw new RenewError("not_found");
+    if (household.fname.trim().toLowerCase() !== input.fname.trim().toLowerCase()) {
+      throw new RenewError("name_mismatch");
+    }
+    const current = await client.query(
+      `SELECT 1 FROM public."Enrollment"
+       WHERE household_id = $1 AND date >= ${TODAY_SQL} - INTERVAL '1 year'`,
+      [household.household_id],
+    );
+    if (current.rowCount) throw new RenewError("already_current");
+
+    await insertEnrollment(client, household.household_id, input.enrollment);
+    for (const p of input.proxies) {
+      await client.query(
+        `INSERT INTO public."Proxy" (household_id, fname, lname) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`,
+        [household.household_id, p.fname, p.lname],
+      );
+    }
+    if (input.cultureIds.length) {
+      await client.query(`DELETE FROM public."Neighbor_Cultures" WHERE household_id = $1`, [household.household_id]);
+      for (const cultureId of input.cultureIds) {
+        await client.query(
+          `INSERT INTO public."Neighbor_Cultures" (household_id, culture_id) VALUES ($1, $2)`,
+          [household.household_id, cultureId],
+        );
+      }
+    }
+    if (input.immunocomp) {
+      await client.query(`UPDATE public."Neighbor" SET immunocomp = true WHERE household_id = $1`, [household.household_id]);
+    }
+    return { fname: household.fname, lname: household.lname };
+  });
+}

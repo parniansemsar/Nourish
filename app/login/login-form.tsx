@@ -5,7 +5,7 @@ import { loginAction } from "./actions";
 
 export function LoginForm({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = use(searchParams);
-  const next = typeof params.next === "string" ? params.next : "/";
+  const next = typeof params.next === "string" ? params.next : "/dashboard";
   const [error, action, pending] = useActionState(loginAction, null);
   return (
     <form action={action} className="mt-6 space-y-3">

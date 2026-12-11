@@ -16,6 +16,7 @@ const phoneSchema = z.string().refine((v) => v.replace(/\D/g, "").length === 10)
 export type KioskLookup =
   | { kind: "eligible"; name: string; firstVisit: boolean }
   | { kind: "visited"; name: string }
+  | { kind: "expired"; name: string }
   | { kind: "needs_help"; name: string }
   | { kind: "not_found" }
   | { kind: "error"; code: "digits" | "error" };
@@ -52,7 +53,7 @@ export async function kioskLookupAction(phone: string): Promise<KioskLookup> {
       case "visited_this_week":
         return { kind: "visited", name };
       default:
-        return { kind: "needs_help", name }; // expired or not enrolled
+        return d.eligibility.status === "expired" ? { kind: "expired", name } : { kind: "needs_help", name };
     }
   } catch (error) {
     console.error(error);
@@ -75,7 +76,7 @@ export async function kioskCheckInAction(phone: string): Promise<KioskCheckIn> {
       for (const f of c.foods) if (f.pounds_in_stock > 0) foods.set(f.name, !!f.is_organic);
     }
     revalidatePath("/check-in");
-    revalidatePath("/");
+    revalidatePath("/dashboard");
     return {
       ok: true,
       name: d ? shortName(d.fname, d.lname) : "friend",
@@ -98,7 +99,7 @@ export async function kioskVolunteerAction(
     const [{ today }] = await query<{ today: string }>(`SELECT ${TODAY_SQL}::text AS today`);
     const name = await logVolunteerHours(phone, today, hours);
     revalidatePath("/volunteers");
-    revalidatePath("/");
+    revalidatePath("/dashboard");
     return { ok: true, name };
   } catch (error) {
     if (error instanceof UserError) {

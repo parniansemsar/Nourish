@@ -21,7 +21,7 @@ import { cn } from "@/lib/format";
 import { logoutAction } from "@/app/login/actions";
 
 const NAV = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard, ready: true },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, ready: true },
   { href: "/check-in", label: "Check-in", icon: ClipboardCheck, ready: true },
   { href: "/households", label: "Households", icon: Users, ready: true },
   { href: "/volunteers", label: "Volunteers", icon: HandHeart, ready: true },

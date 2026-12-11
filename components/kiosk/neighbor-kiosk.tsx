@@ -3,16 +3,18 @@
 // Resets automatically (back to English) so the next person starts fresh.
 import { useCallback, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Clock, HeartHandshake, Leaf, Sparkles, UserPlus } from "lucide-react";
+import { ArrowLeft, CalendarX, CheckCircle2, Clock, HeartHandshake, Leaf, RefreshCw, Sparkles, UserPlus } from "lucide-react";
 import { kioskCheckInAction, kioskLookupAction, type KioskCheckIn, type KioskLookup } from "@/app/welcome/actions";
 import type { Messages } from "@/lib/i18n/kiosk";
 import { PhoneKeypad } from "./keypad";
+import { SignupForm } from "./signup-form";
 import { useKioskLanguage } from "./language";
 
 type Stage =
   | { step: "phone" }
   | { step: "lookup"; result: KioskLookup }
-  | { step: "done"; result: KioskCheckIn };
+  | { step: "done"; result: KioskCheckIn }
+  | { step: "renew" };
 
 const RESET_AFTER_MS = 15000;
 
@@ -20,7 +22,7 @@ const RESET_AFTER_MS = 15000;
 const checkInError = (t: Messages, code: string) =>
   code === "not_found" ? t.notFoundText : code === "see_volunteer" ? t.seeVolunteer : code === "digits" ? t.enterAllDigits : t.errorText;
 
-export function NeighborKiosk() {
+export function NeighborKiosk({ cultures }: { cultures: { culture_id: number; name: string }[] }) {
   const { t, lang, setLang } = useKioskLanguage();
   const [phone, setPhone] = useState("");
   const [stage, setStage] = useState<Stage>({ step: "phone" });
@@ -33,7 +35,8 @@ export function NeighborKiosk() {
 
   // Clear personal info from the screen after a while, and go back to English.
   useEffect(() => {
-    if (stage.step === "phone") return;
+    // No auto-reset while someone is filling in the renewal form.
+    if (stage.step === "phone" || stage.step === "renew") return;
     const timer = setTimeout(() => {
       reset();
       setLang("en");
@@ -43,6 +46,11 @@ export function NeighborKiosk() {
 
   const lookup = () => startTransition(async () => setStage({ step: "lookup", result: await kioskLookupAction(phone) }));
   const confirm = () => startTransition(async () => setStage({ step: "done", result: await kioskCheckInAction(phone) }));
+
+  if (stage.step === "renew") {
+    const shown = `${phone.slice(0, 3)}-${phone.slice(3, 6)}-${phone.slice(6)}`;
+    return <SignupForm cultures={cultures} renewPhone={shown} onExit={reset} />;
+  }
 
   return (
     <div lang={lang} className="mx-auto flex w-full max-w-xl flex-1 flex-col">
@@ -64,7 +72,9 @@ export function NeighborKiosk() {
         </div>
       )}
 
-      {stage.step === "lookup" && <LookupResult t={t} result={stage.result} onConfirm={confirm} onDone={reset} busy={busy} />}
+      {stage.step === "lookup" && (
+        <LookupResult t={t} result={stage.result} onConfirm={confirm} onRenew={() => setStage({ step: "renew" })} onDone={reset} busy={busy} />
+      )}
 
       {stage.step === "done" &&
         (stage.result.ok ? (
@@ -108,12 +118,14 @@ function LookupResult({
   t,
   result,
   onConfirm,
+  onRenew,
   onDone,
   busy,
 }: {
   t: Messages;
   result: KioskLookup;
   onConfirm: () => void;
+  onRenew: () => void;
   onDone: () => void;
   busy: boolean;
 }) {
@@ -140,6 +152,18 @@ function LookupResult({
       );
     case "visited":
       return <Message icon={<Clock className="size-10 text-sun-500" />} title={t.hiName(result.name)} text={t.visitedText} doneLabel={t.done} onDone={onDone} />;
+    case "expired":
+      return (
+        <Message icon={<CalendarX className="size-10 text-berry-500" />} title={t.expiredTitle(result.name)} text={t.expiredText} doneLabel={t.done} onDone={onDone}>
+          <button
+            type="button"
+            onClick={onRenew}
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-berry-500 px-8 py-3.5 font-semibold tracking-wide text-white uppercase hover:bg-berry-600"
+          >
+            <RefreshCw className="size-4" /> {t.renewButton}
+          </button>
+        </Message>
+      );
     case "needs_help":
       return <Message icon={<HeartHandshake className="size-10 text-berry-500" />} title={t.hiName(result.name)} text={t.needsHelpText} doneLabel={t.done} onDone={onDone} />;
     case "not_found":
@@ -155,7 +179,7 @@ function LookupResult({
         <Message
           icon={<HeartHandshake className="size-10 text-berry-500" />}
           title={t.sorry}
-          text={result.code === "digits" ? t.enterAllDigits : t.errorText}
+          text={"code" in result && result.code === "digits" ? t.enterAllDigits : t.errorText}
           doneLabel={t.done}
           onDone={onDone}
         />

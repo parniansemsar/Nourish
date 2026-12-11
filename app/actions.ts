@@ -125,7 +125,7 @@ export async function createHouseholdAction(_: ActionResult | null, fd: FormData
       proxies,
     });
     return `Enrolled ${d.fname} as household #${newId}.`;
-  }, ["/households", "/check-in", "/"]);
+  }, ["/households", "/check-in", "/dashboard"]);
 }
 
 export async function renewEnrollmentAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
@@ -134,7 +134,7 @@ export async function renewEnrollmentAction(_: ActionResult | null, fd: FormData
   return run(async () => {
     await renewEnrollment(parsed.data.household_id, parsed.data);
     return "Enrollment renewed for another year.";
-  }, ["/households", "/check-in", "/"]);
+  }, ["/households", "/check-in", "/dashboard"]);
 }
 
 export async function updateNeighborAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
@@ -193,7 +193,7 @@ export async function logHoursAction(_: ActionResult | null, fd: FormData): Prom
   return run(async () => {
     const name = await logVolunteerHours(d.phone, d.date, d.hours);
     return `Thanks, ${name}! ${d.hours} hours logged.`;
-  }, ["/volunteers", "/"]);
+  }, ["/volunteers", "/dashboard"]);
 }
 
 export async function addVolunteerAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
@@ -241,7 +241,7 @@ export async function logRescueAction(_: ActionResult | null, fd: FormData): Pro
   return run(async () => {
     const rescueId = await logRescue(partner.data, items);
     return `Rescue #${rescueId} saved: ${Math.round(pounds * 10) / 10} lb added to inventory.`;
-  }, ["/rescues", "/inventory", "/check-in", "/"]);
+  }, ["/rescues", "/inventory", "/check-in", "/dashboard"]);
 }
 
 export async function addPartnerAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {

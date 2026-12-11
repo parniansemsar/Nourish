@@ -5,8 +5,8 @@ import { STAFF_COOKIE, staffToken } from "@/lib/auth";
 
 /** Only allow redirects back into this site (never to another domain). */
 function safeNext(value: FormDataEntryValue | null) {
-  const next = typeof value === "string" ? value : "/";
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const next = typeof value === "string" && value !== "/" ? value : "/dashboard";
+  return next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
 }
 
 export async function loginAction(_: string | null, formData: FormData): Promise<string | null> {

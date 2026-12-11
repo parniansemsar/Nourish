@@ -5,7 +5,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Minus, Plus, ShieldCheck, Trash2, UserPlus } from "lucide-react";
-import { signupAction, type SignupResult } from "@/app/welcome/signup/actions";
+import { renewAction, signupAction, type SignupResult } from "@/app/welcome/signup/actions";
 import { kioskCheckInAction } from "@/app/welcome/actions";
 import { incomeLimit, PRIVACY_NOTICE, SIGNUP_TEXT, USDA_STATEMENT } from "@/lib/i18n/signup";
 import { LOCALES } from "@/lib/i18n/kiosk";
@@ -18,7 +18,18 @@ type Proxy = { fname: string; lname: string };
 const field =
   "w-full rounded-2xl border border-line bg-paper px-4 py-3.5 text-lg placeholder:text-muted/60 focus:border-berry-500 focus:ring-4 focus:ring-berry-100 focus:outline-none";
 
-export function SignupForm({ cultures }: { cultures: Culture[] }) {
+export function SignupForm({
+  cultures,
+  renewPhone,
+  onExit,
+}: {
+  cultures: Culture[];
+  /** When set, the form renews this household's enrollment instead of creating a new one. */
+  renewPhone?: string;
+  /** Used instead of the "Back" link when the form is shown inside the check-in screen. */
+  onExit?: () => void;
+}) {
+  const renewing = Boolean(renewPhone);
   const { lang } = useKioskLanguage();
   const t = SIGNUP_TEXT[lang];
   // Dollar amounts always read left to right, even inside Arabic text (\u2066…\u2069 isolates them).
@@ -29,7 +40,7 @@ export function SignupForm({ cultures }: { cultures: Culture[] }) {
   const [error, setError] = useState<string | null>(null);
   const [fname, setFname] = useState("");
   const [lname, setLname] = useState("");
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(renewPhone ?? "");
   const [zip, setZip] = useState("");
   const [counts, setCounts] = useState({ children: 0, adults: 1, seniors: 0 });
   const [proxies, setProxies] = useState<Proxy[]>([]);
@@ -67,7 +78,7 @@ export function SignupForm({ cultures }: { cultures: Culture[] }) {
     setError(problem);
     if (problem) return;
     startTransition(async () => {
-      const r = await signupAction({
+      const r = await (renewing ? renewAction : signupAction)({
         fname,
         lname,
         phone: digits,
@@ -83,7 +94,7 @@ export function SignupForm({ cultures }: { cultures: Culture[] }) {
       if (r.ok) setResult(r);
       else {
         setError(t.errors[r.code]);
-        if (r.code === "name" || r.code === "phone" || r.code === "zip" || r.code === "phone_taken") setStep(0);
+        if (["name", "phone", "zip", "phone_taken", "name_mismatch"].includes(r.code)) setStep(0);
       }
     });
   }
@@ -101,7 +112,7 @@ export function SignupForm({ cultures }: { cultures: Culture[] }) {
     return (
       <div lang={lang} className="animate-rise mx-auto mt-4 w-full max-w-xl rounded-[2rem] border border-line bg-paper p-8 text-center shadow-card">
         <CheckCircle2 className="mx-auto size-16 text-leaf-500" />
-        <h1 className="font-hand mt-3 text-5xl font-bold tracking-wide uppercase">{t.doneTitle(result.name)}</h1>
+        <h1 className="font-hand mt-3 text-5xl font-bold tracking-wide uppercase">{renewing ? t.renewDoneTitle(result.name) : t.doneTitle(result.name)}</h1>
         {checkedIn ? (
           <p className="mt-2 text-lg text-leaf-700">{t.checkedIn}</p>
         ) : (
@@ -127,11 +138,17 @@ export function SignupForm({ cultures }: { cultures: Culture[] }) {
   /* ------------------------------- wizard ------------------------------ */
   return (
     <div lang={lang} className="mx-auto w-full max-w-2xl">
+      {onExit ? (
+        <button type="button" onClick={onExit} className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-berry-600">
+          <ArrowLeft className="size-4 rtl:rotate-180" /> {t.back}
+        </button>
+      ) : (
       <Link href="/welcome" className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-berry-600">
         <ArrowLeft className="size-4 rtl:rotate-180" /> {t.back}
       </Link>
-      <h1 className="font-hand text-center text-5xl font-bold tracking-wide uppercase sm:text-6xl">{t.title}</h1>
-      <p className="mt-1 text-center text-muted">{t.intro}</p>
+      )}
+      <h1 className="font-hand text-center text-5xl font-bold tracking-wide uppercase sm:text-6xl">{renewing ? t.renewTitle : t.title}</h1>
+      <p className="mt-1 text-center text-muted">{renewing ? t.renewIntro : t.intro}</p>
 
       {/* progress */}
       <ol className="mx-auto mt-6 mb-5 flex max-w-lg items-center justify-between gap-2" aria-label="Steps">
@@ -165,7 +182,7 @@ export function SignupForm({ cultures }: { cultures: Culture[] }) {
               </Label>
             </div>
             <Label text={t.phone} hint={t.phoneHint}>
-              <input dir="ltr" className={field} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="651-555-0123" />
+              <input dir="ltr" className={cn(field, renewing && "bg-cream text-muted")} value={phone} readOnly={renewing} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="651-555-0123" />
             </Label>
             <Label text={`${t.zip} (${t.optional})`} hint={zip.length === 5 ? (isMinnesotaZip(zip) ? "✓ Minnesota" : "") : undefined}>
               <input dir="ltr" className={cn(field, "max-w-40")} value={zip} onChange={(e) => setZip(e.target.value.replace(/\D/g, "").slice(0, 5))} inputMode="numeric" autoComplete="postal-code" placeholder="55105" />

@@ -48,7 +48,13 @@ export type SignupText = {
   next: string;
   submit: string;
   submitting: string;
-  errors: Record<"name" | "phone" | "zip" | "people" | "declare" | "phone_taken" | "error", string>;
+  errors: Record<
+    "name" | "phone" | "zip" | "people" | "declare" | "phone_taken" | "name_mismatch" | "already_current" | "not_found" | "error",
+    string
+  >;
+  renewTitle: string;
+  renewIntro: string;
+  renewDoneTitle: (name: string) => string;
   doneTitle: (name: string) => string;
   doneText: string;
   checkInNow: string;
@@ -110,7 +116,13 @@ const en: SignupText = {
     declare: "Please check all five statements to continue.",
     phone_taken: "This phone number is already signed up. Use Check in, or see a volunteer.",
     error: "Something went wrong. Please see a volunteer.",
+    name_mismatch: "That name doesn’t match our records for this phone number. Please see a volunteer at the front desk.",
+    already_current: "Your sign-up is still current. You can check in.",
+    not_found: "We couldn’t find that phone number. Please see a volunteer.",
   },
+  renewTitle: "Renew",
+  renewIntro: "Please enter your information again. Your sign-up will be good for another year.",
+  renewDoneTitle: (name) => `You’re renewed, ${name}`,
   doneTitle: (name) => `You’re signed up, ${name}`,
   doneText: "Your sign-up is good for one year. You can check in now.",
   checkInNow: "Check in now",
@@ -173,7 +185,13 @@ const es: SignupText = {
     declare: "Por favor, marque las cinco declaraciones para continuar.",
     phone_taken: "Este número de teléfono ya está inscrito. Use Registrarse, o hable con un voluntario.",
     error: "Algo salió mal. Por favor, hable con un voluntario.",
+    name_mismatch: "Ese nombre no coincide con nuestros registros para este número de teléfono. Por favor, hable con un voluntario en la recepción.",
+    already_current: "Su inscripción sigue vigente. Puede registrar su llegada.",
+    not_found: "No encontramos ese número de teléfono. Por favor, hable con un voluntario.",
   },
+  renewTitle: "Renovación",
+  renewIntro: "Por favor, ingrese sus datos de nuevo. Su inscripción será válida por otro año.",
+  renewDoneTitle: (name) => `Inscripción renovada, ${name}`,
   doneTitle: (name) => `Ya está inscrito/a, ${name}`,
   doneText: "Su inscripción es válida por un año. Puede registrar su llegada ahora.",
   checkInNow: "Registrar llegada ahora",
@@ -237,7 +255,13 @@ const fr: SignupText = {
     declare: "Veuillez cocher les cinq déclarations pour continuer.",
     phone_taken: "Ce numéro de téléphone est déjà inscrit. Utilisez l’enregistrement, ou adressez-vous à un bénévole.",
     error: "Une erreur s’est produite. Veuillez voir un bénévole.",
+    name_mismatch: "Ce nom ne correspond pas à nos dossiers pour ce numéro de téléphone. Veuillez voir un bénévole à l’accueil.",
+    already_current: "Votre inscription est toujours valide. Vous pouvez vous enregistrer.",
+    not_found: "Nous n’avons pas trouvé ce numéro de téléphone. Veuillez voir un bénévole.",
   },
+  renewTitle: "Renouvellement",
+  renewIntro: "Veuillez saisir à nouveau vos informations. Votre inscription sera valable une année de plus.",
+  renewDoneTitle: (name) => `Inscription renouvelée, ${name}`,
   doneTitle: (name) => `Vous êtes inscrit(e), ${name}`,
   doneText: "Votre inscription est valable un an. Vous pouvez vous enregistrer maintenant.",
   checkInNow: "M’enregistrer maintenant",
@@ -307,8 +331,14 @@ const ar: SignupText = {
     declare: "يُرجى وضع علامة على الإقرارات الخمسة للمتابعة.",
     phone_taken: "رقم الهاتف هذا مسجّل بالفعل. استخدم تسجيل الحضور، أو تحدّث إلى أحد المتطوّعين.",
     error: "حدث خطأ ما. يُرجى التحدّث إلى أحد المتطوّعين.",
+    name_mismatch: "هذا الاسم لا يطابق سجلاتنا لرقم الهاتف هذا. يُرجى التحدّث إلى أحد المتطوّعين في مكتب الاستقبال.",
+    already_current: "تسجيلك لا يزال سارياً. يمكنك تسجيل حضورك.",
+    not_found: "لم نجد رقم الهاتف هذا. يُرجى التحدّث إلى أحد المتطوّعين.",
   },
-  doneTitle: (name) => `تم تسجيلك، ${name}`,
+  renewTitle: "تجديد التسجيل",
+  renewIntro: "يُرجى إدخال معلوماتك مرة أخرى. سيكون تسجيلك صالحاً لسنة أخرى.",
+  renewDoneTitle: (name) => `تم تجديد تسجيلك، \u2068${name}\u2069`,
+  doneTitle: (name) => `تم تسجيلك، \u2068${name}\u2069`,
   doneText: "تسجيلك صالح لمدة سنة. يمكنك تسجيل حضورك الآن.",
   checkInNow: "سجّل حضوري الآن",
   checkingIn: "جارٍ التسجيل…",

@@ -57,6 +57,9 @@ export type Messages = {
   checkedIn: string;
   foodsYouMightLike: string;
   hiName: (name: string) => string;
+  expiredTitle: (name: string) => string;
+  expiredText: string;
+  renewButton: string;
   visitedText: string;
   needsHelpText: string;
   notFoundTitle: string;
@@ -108,6 +111,9 @@ const en: Messages = {
   checkedIn: "You’re checked in. Please head inside.",
   foodsYouMightLike: "Foods you might like today",
   hiName: (n) => `Hi, ${n}`,
+  expiredTitle: (n) => `Dear ${n}`,
+  expiredText: "Your yearly sign-up has expired. Please renew it with your information, or see a volunteer at the front desk for help.",
+  renewButton: "Renew my sign-up",
   visitedText:
     "You’ve already visited this week. Households can visit once a week. If you need something, please see a volunteer.",
   needsHelpText: "Please see a volunteer at the front desk before shopping today. They’ll take care of you.",
@@ -161,6 +167,9 @@ const es: Messages = {
   checkedIn: "Ya está registrado/a. Por favor, pase adelante.",
   foodsYouMightLike: "Alimentos que podrían gustarle hoy",
   hiName: (n) => `Hola, ${n}`,
+  expiredTitle: (n) => `Estimado/a ${n}`,
+  expiredText: "Su inscripción anual ha vencido. Por favor, renuévela con sus datos o hable con un voluntario en la recepción para recibir ayuda.",
+  renewButton: "Renovar mi inscripción",
   visitedText:
     "Ya nos visitó esta semana. Cada hogar puede venir una vez por semana. Si necesita algo, hable con un voluntario.",
   needsHelpText: "Antes de escoger sus alimentos hoy, por favor hable con un voluntario en la recepción. Le ayudarán.",
@@ -214,6 +223,9 @@ const so: Messages = {
   checkedIn: "Waa lagu diiwaangeliyay. Fadlan gudaha u gal.",
   foodsYouMightLike: "Cuntooyin laga yaabo inaad maanta jeceshahay",
   hiName: (n) => `Salaan, ${n}`,
+  expiredTitle: (n) => `Dear ${n}`,
+  expiredText: "Your yearly sign-up has expired. Please renew it with your information, or see a volunteer at the front desk for help.",
+  renewButton: "Renew my sign-up",
   visitedText:
     "Toddobaadkan mar hore ayaad timid. Qoys kastaa wuxuu iman karaa hal mar toddobaadkii. Haddii aad wax u baahan tahay, fadlan la hadal tabarruce.",
   needsHelpText: "Fadlan la hadal tabarruce joogo miiska hore ka hor intaadan cunto qaadan maanta. Way ku caawin doonaan.",
@@ -267,6 +279,9 @@ const hmn: Messages = {
   checkedIn: "Koj sau npe tiav lawm. Thov mus rau sab hauv.",
   foodsYouMightLike: "Cov zaub mov tej zaum koj yuav nyiam hnub no",
   hiName: (n) => `Nyob zoo, ${n}`,
+  expiredTitle: (n) => `Dear ${n}`,
+  expiredText: "Your yearly sign-up has expired. Please renew it with your information, or see a volunteer at the front desk for help.",
+  renewButton: "Renew my sign-up",
   visitedText:
     "Lub lim tiam no koj twb tuaj lawm. Txhua tsev neeg tuaj tau ib zaug ib lub lim tiam. Yog koj xav tau dab tsi, thov mus nrog ib tug neeg pab dawb tham.",
   needsHelpText:
@@ -322,6 +337,9 @@ const fr: Messages = {
   checkedIn: "Vous êtes enregistré(e). Veuillez entrer.",
   foodsYouMightLike: "Des aliments qui pourraient vous plaire aujourd’hui",
   hiName: (n) => `Bonjour, ${n}`,
+  expiredTitle: (n) => `Cher/Chère ${n}`,
+  expiredText: "Votre inscription annuelle a expiré. Veuillez la renouveler avec vos informations, ou adressez-vous à un bénévole à l’accueil pour obtenir de l’aide.",
+  renewButton: "Renouveler mon inscription",
   visitedText:
     "Vous êtes déjà venu(e) cette semaine. Chaque foyer peut venir une fois par semaine. Si vous avez besoin de quelque chose, adressez-vous à un bénévole.",
   needsHelpText: "Avant de choisir vos aliments aujourd’hui, veuillez voir un bénévole à l’accueil. Il s’occupera de vous.",
@@ -370,11 +388,14 @@ const ar: Messages = {
   noGoBack: "لا، رجوع",
   yesCheckIn: "نعم، سجّل حضوري",
   checkingIn: "جارٍ التسجيل…",
-  welcomeName: (n) => `أهلاً بك، ${n}`,
-  welcomeBackName: (n) => `أهلاً بعودتك، ${n}`,
+  welcomeName: (n) => `أهلاً بك، \u2068${n}\u2069`,
+  welcomeBackName: (n) => `أهلاً بعودتك، \u2068${n}\u2069`,
   checkedIn: "تم تسجيل حضورك. تفضّل بالدخول.",
   foodsYouMightLike: "أطعمة قد تعجبك اليوم",
-  hiName: (n) => `مرحباً، ${n}`,
+  hiName: (n) => `مرحباً، \u2068${n}\u2069`,
+  expiredTitle: (n) => `عزيزي/عزيزتي \u2068${n}\u2069`,
+  expiredText: "انتهت صلاحية تسجيلك السنوي. يُرجى تجديده بإدخال معلوماتك، أو التحدّث إلى أحد المتطوّعين في مكتب الاستقبال للمساعدة.",
+  renewButton: "تجديد تسجيلي",
   visitedText:
     "لقد زرتنا هذا الأسبوع بالفعل. يمكن لكل أسرة الزيارة مرة واحدة في الأسبوع. إذا احتجت إلى شيء، يُرجى التحدّث إلى أحد المتطوّعين.",
   needsHelpText: "يُرجى التحدّث إلى أحد المتطوّعين في مكتب الاستقبال قبل اختيار طعامك اليوم. سيهتمون بك.",
@@ -393,7 +414,7 @@ const ar: Messages = {
   howManyHours: "كم ساعة ستتطوّع اليوم؟",
   signIn: "تسجيل الدخول",
   saving: "جارٍ الحفظ…",
-  volThanks: (n, h) => `شكراً، ${n}! عدد الساعات المسجّلة لليوم: ${h}.`,
+  volThanks: (n, h) => `شكراً، \u2068${n}\u2069! عدد الساعات المسجّلة لليوم: ${h}.`,
   signedIn: "تم تسجيل دخولك!",
   almostThere: "اقتربت من الانتهاء",
   volAlready: "ساعاتك لهذا اليوم مسجّلة بالفعل. تحدّث إلى أحد الموظفين لتعديلها.",
