@@ -24,6 +24,7 @@ import {
   logRescue,
   logVolunteerHours,
   setCulturalFood,
+  setStock,
 } from "@/lib/data/operations";
 
 /* ------------------------------ helpers ------------------------------- */
@@ -66,6 +67,7 @@ const LABELS: Record<string, string> = {
   name: "Name",
   email: "Email",
   partner_id: "Partner",
+  pounds: "Pounds",
 };
 
 function firstIssue(error: z.ZodError): string {
@@ -280,4 +282,29 @@ export async function addCultureAction(_: ActionResult | null, fd: FormData): Pr
     await addCulture(parsed.data.name);
     return `Added ${parsed.data.name}.`;
   }, ["/foods", "/households"]);
+}
+
+/* ------------------------------ inventory ----------------------------- */
+
+/** Staff set the pounds on the shelf now (e.g. after a distribution). */
+export async function setStockAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const parsed = z
+    .object({
+      food_id: id,
+      // An empty box must not silently become 0 lb.
+      pounds: z
+        .string()
+        .trim()
+        .min(1, "is required")
+        .transform(Number)
+        .pipe(z.number("must be a number").min(0, "can't be negative").max(100000, "is too large")),
+    })
+    .safeParse(form(fd));
+  if (!parsed.success) return { ok: false, message: firstIssue(parsed.error) };
+  const { food_id, pounds } = parsed.data;
+  const rounded = Math.round(pounds * 10) / 10;
+  return run(async () => {
+    const name = await setStock(food_id, rounded);
+    return `${name} set to ${rounded} lb.`;
+  }, ["/inventory", "/dashboard", "/check-in", "/planner", "/report"]);
 }

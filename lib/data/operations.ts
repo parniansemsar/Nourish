@@ -176,6 +176,21 @@ export async function getStock(): Promise<StockRow[]> {
     ORDER BY pounds DESC, f.name`);
 }
 
+/**
+ * Record a stock count after food is handed out (or counted). Adds a NEW
+ * "Inventory" row with the pounds on the shelf now; earlier rows stay as
+ * history, and every page reads the newest row as the current amount.
+ */
+export async function setStock(foodId: number, pounds: number): Promise<string> {
+  const rows = await query<{ name: string }>(
+    `SELECT name FROM public."Food_Types" WHERE food_id = $1`,
+    [foodId],
+  );
+  if (!rows[0]) throw new UserError("That food no longer exists.");
+  await query(`INSERT INTO public."Inventory" (food_id, quantity) VALUES ($1, $2)`, [foodId, pounds]);
+  return rows[0].name;
+}
+
 /* --------------------------- Foods & cultures -------------------------- */
 
 export async function getFoodCultureMatrix() {

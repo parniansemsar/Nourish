@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { AlertTriangle, Leaf, Package, Scale, Truck } from "lucide-react";
 import { getStock } from "@/lib/data/operations";
+import { UpdateStock } from "@/components/forms/stock-form";
 import { Badge, Card, PageHeader, Skeleton, StatTile } from "@/components/ui";
 import { formatDate, formatPounds } from "@/lib/format";
 
@@ -16,7 +17,7 @@ export default function InventoryPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader eyebrow="Stock room · Fighting Hunger. Feeding Hope." title="Inventory">
-        Current pounds on hand for every food. Stock goes up automatically when a rescue is logged.
+        Current pounds on hand for every food. Stock goes up automatically when a rescue is logged; use Update stock after food is handed out.
       </PageHeader>
       <Suspense fallback={<Skeleton className="h-96" />}>
         <InventoryView />
@@ -65,7 +66,7 @@ async function InventoryView() {
           const isLow = f.pounds <= LOW_STOCK_LB;
           return (
             <li key={f.food_id}>
-              <Card className="h-full p-5">
+              <Card className="flex h-full flex-col p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="flex items-center gap-1.5 font-semibold">
@@ -95,6 +96,7 @@ async function InventoryView() {
                     <span className="font-medium text-ink">Cultures:</span> {f.cultures.join(", ")}
                   </p>
                 )}
+                <UpdateStock foodId={f.food_id} name={f.name} pounds={f.pounds} />
               </Card>
             </li>
           );
@@ -102,7 +104,7 @@ async function InventoryView() {
       </ul>
       <p className="text-xs text-muted">
         <Package className="mr-1 inline size-3" aria-hidden />
-        Food handed out to neighbors isn’t tracked (per our requirements), so stock only goes up.
+        Handing out food isn’t logged per visit. Staff record the new amount with Update stock, which adds a new entry and keeps the history.
       </p>
     </div>
   );
@@ -111,7 +113,7 @@ async function InventoryView() {
 /** Tiny line chart of a food's running balance over time. */
 function Sparkline({ values }: { values: number[] }) {
   if (values.length < 2) {
-    return <span className="text-xs text-muted">{values.length ? "1 delivery" : ""}</span>;
+    return <span className="text-xs text-muted">{values.length ? "1 entry" : ""}</span>;
   }
   const w = 96;
   const h = 32;
@@ -119,7 +121,7 @@ function Sparkline({ values }: { values: number[] }) {
   const max = Math.max(...series) || 1;
   const points = series.map((v, i) => `${(i / (series.length - 1)) * w},${h - (v / max) * (h - 2) - 1}`).join(" ");
   return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Stock over ${values.length} deliveries`}>
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Stock over ${values.length} entries`}>
       <polyline points={points} fill="none" stroke="#ee0979" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );
